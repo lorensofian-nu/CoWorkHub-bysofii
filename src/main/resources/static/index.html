@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoWorkHub</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <h1>CoWorkHub</h1>
+  <span id="perfil"></span>
+</header>
+
+<main>
+  <section id="login-section">
+    <h2>Iniciar sesion</h2>
+    <form id="login-form">
+      <label>Usuario <input id="username" required value="admin"></label>
+      <label>Contrasena <input id="password" type="password" required value="admin123"></label>
+      <button type="submit">Entrar</button>
+    </form>
+    <p class="hint">Usuarios de prueba: admin/admin123, recepcion/recepcion123, ana/ana123, carlos/carlos123</p>
+  </section>
+
+  <section id="app-section" hidden>
+    <h2>Disponibilidad</h2>
+    <form id="disponibilidad-form">
+      <label>Sede <select id="sede"></select></label>
+      <label>Fecha <input id="fecha" type="date" required></label>
+      <label>Desde <input id="hora-inicio" type="time" required value="10:00"></label>
+      <label>Hasta <input id="hora-fin" type="time" required value="12:00"></label>
+      <button type="submit">Buscar salas libres</button>
+    </form>
+    <ul id="salas-libres"></ul>
+
+    <h2>Crear reserva</h2>
+    <form id="reserva-form">
+      <label>Sala <select id="sala"></select></label>
+      <label>Miembro (id) <input id="miembro-id" type="number" required></label>
+      <label>Inicio <input id="inicio" type="datetime-local" required></label>
+      <label>Fin <input id="fin" type="datetime-local" required></label>
+      <label>Asistentes <input id="asistentes" type="number" min="1" required value="2"></label>
+      <label>Servicio <select id="servicio"></select></label>
+      <label>Cantidad <input id="cantidad-servicio" type="number" min="1" value="1"></label>
+      <button type="submit">Reservar</button>
+    </form>
+
+    <h2>Reservas</h2>
+    <button id="listar-reservas" type="button">Listar mis reservas</button>
+    <div id="consumo"></div>
+    <ul id="reservas"></ul>
+  </section>
+  <p id="mensaje" role="alert"></p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

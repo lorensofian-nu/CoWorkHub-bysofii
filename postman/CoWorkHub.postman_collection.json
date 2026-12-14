@@ -1,0 +1,197 @@
+{
+  "info": {
+    "_postman_id": "coworkhub-final-r2",
+    "name": "CoWorkHub - Escenarios de aceptacion",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "14 escenarios de aceptacion de la tabla 16. Primero ejecutar los dos login: guardan tokenAdmin y tokenAna en las variables de la coleccion. Ajustar las fechas (manana/pasadoManana) segun el dia de ejecucion; las reservas deben respetar RN-02/RN-03."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "tokenAna", "value": "" },
+    { "key": "fechaManana", "value": "2026-12-15" },
+    { "key": "fechaPasadoManana", "value": "2026-12-16" }
+  ],
+  "item": [
+    {
+      "name": "Login ADMIN (guarda tokenAdmin)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    },
+    {
+      "name": "Login MEMBER ana (guarda tokenAna)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('tokenAna', pm.response.json().token);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"ana123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    },
+    {
+      "name": "01 - Reservar sala libre con 2 servicios -> 201",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": 2,\n  \"roomId\": 2,\n  \"startTime\": \"{{fechaPasadoManana}}T10:00:00\",\n  \"endTime\": \"{{fechaPasadoManana}}T12:00:00\",\n  \"attendees\": 4,\n  \"services\": [\n    { \"serviceId\": 1, \"quantity\": 2 },\n    { \"serviceId\": 3, \"quantity\": 1 }\n  ]\n}" },
+        "url": { "raw": "{{baseUrl}}/api/reservas", "host": ["{{baseUrl}}"], "path": ["api", "reservas"] }
+      }
+    },
+    {
+      "name": "02 - Reservar en horario cruzado -> 409 RN-01",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": 3,\n  \"roomId\": 2,\n  \"startTime\": \"{{fechaPasadoManana}}T11:00:00\",\n  \"endTime\": \"{{fechaPasadoManana}}T13:00:00\",\n  \"attendees\": 2,\n  \"services\": []\n}" },
+        "url": { "raw": "{{baseUrl}}/api/reservas", "host": ["{{baseUrl}}"], "path": ["api", "reservas"] }
+      }
+    },
+    {
+      "name": "03 - Reserva pegada a otra (12:00 al terminar la anterior) -> 201",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": 3,\n  \"roomId\": 2,\n  \"startTime\": \"{{fechaPasadoManana}}T12:00:00\",\n  \"endTime\": \"{{fechaPasadoManana}}T13:00:00\",\n  \"attendees\": 2,\n  \"services\": []\n}" },
+        "url": { "raw": "{{baseUrl}}/api/reservas", "host": ["{{baseUrl}}"], "path": ["api", "reservas"] }
+      }
+    },
+    {
+      "name": "04a - Reservar 45 minutos -> 409 RN-02",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": 2,\n  \"roomId\": 1,\n  \"startTime\": \"{{fechaManana}}T10:00:00\",\n  \"endTime\": \"{{fechaManana}}T10:45:00\",\n  \"attendees\": 2,\n  \"services\": []\n}" },
+        "url": { "raw": "{{baseUrl}}/api/reservas", "host": ["{{baseUrl}}"], "path": ["api", "reservas"] }
+      }
+    },
+    {
+      "name": "04b - Reservar fuera del horario de la sede -> 409 RN-03",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": 2,\n  \"roomId\": 1,\n  \"startTime\": \"{{fechaManana}}T05:00:00\",\n  \"endTime\": \"{{fechaManana}}T06:00:00\",\n  \"attendees\": 2,\n  \"services\": []\n}" },
+        "url": { "raw": "{{baseUrl}}/api/reservas", "host": ["{{baseUrl}}"], "path": ["api", "reservas"] }
+      }
+    },
+    {
+      "name": "05 - Cancelar con mas de 24 h de anticipacion -> 200 cargo 0 (reserva 8, PENDING manana)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": { "raw": "{{baseUrl}}/api/reservas/8/cancelar", "host": ["{{baseUrl}}"], "path": ["api", "reservas", "8", "cancelar"] }
+      }
+    },
+    {
+      "name": "06 - Cancelar con 5 h de anticipacion -> 200 cargo 50% (crear antes una reserva para hoy +5 h)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": { "raw": "{{baseUrl}}/api/reservas/13/cancelar", "host": ["{{baseUrl}}"], "path": ["api", "reservas", "13", "cancelar"] }
+      }
+    },
+    {
+      "name": "07 - Cancelar con 1 h de anticipacion -> 409 RN-08 (crear antes una reserva para hoy +1 h)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": { "raw": "{{baseUrl}}/api/reservas/9/cancelar", "host": ["{{baseUrl}}"], "path": ["api", "reservas", "9", "cancelar"] }
+      }
+    },
+    {
+      "name": "08 - Confirmar una reserva cancelada -> 409 RN-09",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": { "raw": "{{baseUrl}}/api/reservas/8/confirmar", "host": ["{{baseUrl}}"], "path": ["api", "reservas", "8", "confirmar"] }
+      }
+    },
+    {
+      "name": "09 - Un MEMBER consulta la reserva de otro -> 403",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAna}}" }],
+        "url": { "raw": "{{baseUrl}}/api/reservas/11", "host": ["{{baseUrl}}"], "path": ["api", "reservas", "11"] }
+      }
+    },
+    {
+      "name": "10a - Endpoint protegido sin token -> 401",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/salas", "host": ["{{baseUrl}}"], "path": ["api", "salas"] }
+      }
+    },
+    {
+      "name": "10b - Endpoint protegido con token alterado -> 401",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer token-alterado" }],
+        "url": { "raw": "{{baseUrl}}/api/salas", "host": ["{{baseUrl}}"], "path": ["api", "salas"] }
+      }
+    },
+    {
+      "name": "11 - Eliminar una sala con reservas -> 409 RN-12",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": { "raw": "{{baseUrl}}/api/salas/1", "host": ["{{baseUrl}}"], "path": ["api", "salas", "1"] }
+      }
+    },
+    {
+      "name": "12 - Crear una sede sin nombre -> 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"city\": \"Buenos Aires\",\n  \"address\": \"Sin nombre 123\",\n  \"openingTime\": \"08:00:00\",\n  \"closingTime\": \"20:00:00\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/sedes", "host": ["{{baseUrl}}"], "path": ["api", "sedes"] }
+      }
+    },
+    {
+      "name": "13 - Dos solicitudes simultaneas misma sala/horario (ejecutar 01 dos veces en Runner) -> una 201 y otra 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": 5,\n  \"roomId\": 5,\n  \"startTime\": \"{{fechaPasadoManana}}T10:00:00\",\n  \"endTime\": \"{{fechaPasadoManana}}T11:00:00\",\n  \"attendees\": 3,\n  \"services\": []\n}" },
+        "url": { "raw": "{{baseUrl}}/api/reservas", "host": ["{{baseUrl}}"], "path": ["api", "reservas"] }
+      }
+    },
+    {
+      "name": "14 - Listar miembros suspendidos -> 200 solo suspendidos",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/miembros?estado=SUSPENDED",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "miembros"],
+          "query": [{ "key": "estado", "value": "SUSPENDED" }]
+        }
+      }
+    }
+  ]
+}
