@@ -21,6 +21,7 @@ import com.coworkhub.presentation.dto.BookingItemRequest;
 import com.coworkhub.presentation.dto.BookingRequest;
 import com.coworkhub.presentation.dto.BookingResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -63,7 +64,10 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    @Transactional
+    // READ_COMMITTED: tras esperar el bloqueo pesimista de la sala (RN-01), la segunda
+    // transaccion debe ver la reserva ya confirmada por la primera; con REPEATABLE READ
+    // seguiria leyendo su snapshot anterior y daria las dos por validas.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public BookingResponse crear(BookingRequest request) {
         currentUserService.verificarMiembroPropio(request.memberId());
 
@@ -220,7 +224,7 @@ public class BookingServiceImpl implements BookingService {
         Duration anticipacion = Duration.between(ahora, booking.getStartTime());
         BigDecimal cargo;
         if (anticipacion.compareTo(Duration.ofHours(24)) >= 0) {
-            cargo = BigDecimal.ZERO;
+            cargo = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         } else if (anticipacion.compareTo(Duration.ofHours(2)) >= 0) {
             cargo = booking.getRoomCost().multiply(new BigDecimal("0.50")).setScale(2, RoundingMode.HALF_UP);
         } else {

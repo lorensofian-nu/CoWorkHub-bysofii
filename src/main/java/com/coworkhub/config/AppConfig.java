@@ -53,7 +53,7 @@ public class AppConfig {
 
     // Secreto accesible como bean con nombre; JwtService lo inyecta con @Qualifier("jwtSecret").
     @Bean("jwtSecret")
-    public String jwtSecretValue() {
-        return jwtSecret;
+    public String jwtSecretValue(@Value("${app.jwt.secret}") String secret) {
+        return secret;
     }
 }
