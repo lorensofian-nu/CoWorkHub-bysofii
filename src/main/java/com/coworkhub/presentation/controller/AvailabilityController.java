@@ -1,0 +1,36 @@
+package com.coworkhub.presentation.controller;
+
+import com.coworkhub.business.service.AvailabilityService;
+import com.coworkhub.presentation.dto.RoomResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
+@Tag(name = "Disponibilidad", description = "Salas libres de una sede en una fecha y horario")
+@RestController
+@RequestMapping("/api/disponibilidad")
+public class AvailabilityController {
+
+    private final AvailabilityService availabilityService;
+
+    public AvailabilityController(AvailabilityService availabilityService) {
+        this.availabilityService = availabilityService;
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping
+    public List<RoomResponse> buscar(@RequestParam Long sedeId,
+                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaInicio,
+                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaFin,
+                                     @RequestParam(required = false) Integer capacidadMinima,
+                                     @RequestParam(required = false) List<Long> equipamientoIds) {
+        return availabilityService.buscarSalasLibres(sedeId, fecha, horaInicio, horaFin,
+                capacidadMinima, equipamientoIds);
+    }
+}
