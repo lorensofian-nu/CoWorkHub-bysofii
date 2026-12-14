@@ -18,8 +18,8 @@ public class MembershipPlan {
     @Column(nullable = false)
     private Integer includedHoursPerMonth;
 
-    /** Fraccion de descuento sobre la hora excedente: 0.20 = 20% (RN-07). */
-    @Column(nullable = false, precision = 5, scale = 4)
+    /** Descuento sobre la hora excedente en (%): 0.20 o 20 equivalen a 20% (RN-07). */
+    @Column(nullable = false, precision = 7, scale = 4)
     private BigDecimal overageDiscount;
 
     @Column(nullable = false)

@@ -1,5 +1,6 @@
 package com.coworkhub.business.service.impl;
 
+import com.coworkhub.business.exception.BadRequestException;
 import com.coworkhub.business.exception.ConflictException;
 import com.coworkhub.business.exception.NotFoundException;
 import com.coworkhub.business.service.RoomService;
@@ -102,6 +103,9 @@ public class RoomServiceImpl implements RoomService {
     private Set<Equipment> resolverEquipamiento(List<Long> equipmentIds) {
         if (equipmentIds == null || equipmentIds.isEmpty()) {
             return Set.of();
+        }
+        if (equipmentIds.stream().anyMatch(id -> id == null)) {
+            throw new BadRequestException("Los equipamientos indicados deben ser validos");
         }
         Set<Long> distintos = new LinkedHashSet<>(equipmentIds);
         List<Equipment> encontrados = equipmentRepository.findAllById(distintos);

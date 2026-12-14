@@ -318,7 +318,13 @@ public class BookingServiceImpl implements BookingService {
         BigDecimal incluidasRestantes = BigDecimal.valueOf(plan.getIncludedHoursPerMonth())
                 .subtract(usadasEnElMes).max(BigDecimal.ZERO);
         BigDecimal horasExcedentes = duracionHoras.subtract(incluidasRestantes).max(BigDecimal.ZERO);
-        BigDecimal factor = BigDecimal.ONE.subtract(plan.getOverageDiscount());
+        // La tabla 2 expresa el descuento en (%): se acepta 0.20 (fraccion, formula RN-07)
+        // o 20 (porcentaje); ambos equivalen a un factor de 0.80.
+        BigDecimal descuento = plan.getOverageDiscount();
+        BigDecimal factorDescuento = descuento.compareTo(BigDecimal.ONE) > 0
+                ? descuento.divide(BigDecimal.valueOf(100))
+                : descuento;
+        BigDecimal factor = BigDecimal.ONE.subtract(factorDescuento);
         return horasExcedentes.multiply(room.getHourlyRate()).multiply(factor)
                 .setScale(2, RoundingMode.HALF_UP);
     }
@@ -344,6 +350,9 @@ public class BookingServiceImpl implements BookingService {
         Map<Long, Integer> agrupados = new LinkedHashMap<>();
         if (services != null) {
             for (BookingItemRequest service : services) {
+                if (service == null || service.serviceId() == null || service.quantity() == null) {
+                    throw new BadRequestException("Cada servicio debe indicar serviceId y cantidad validos");
+                }
                 agrupados.merge(service.serviceId(), service.quantity(), Integer::sum);
             }
         }

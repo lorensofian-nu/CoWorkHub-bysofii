@@ -58,14 +58,20 @@ public class AvailabilityServiceImpl implements AvailabilityService {
         }
         Set<Long> equipamientoRequerido = equipamientoIds == null ? Set.of() : Set.copyOf(equipamientoIds);
 
-        return roomRepository.findByLocationIdAndActiveTrueWithEquipment(sedeId).stream()
+        List<Room> candidatas = roomRepository.findByLocationIdAndActiveTrueWithEquipment(sedeId);
+        // Una sola consulta de solapes para todas las salas candidatas (sin N+1).
+        Set<Long> ocupadas = candidatas.isEmpty() ? Set.of()
+                : Set.copyOf(bookingRepository.findOccupiedRoomIds(
+                        candidatas.stream().map(Room::getId).toList(), ESTADOS_ACTIVOS,
+                        fecha.atTime(horaInicio), fecha.atTime(horaFin)));
+
+        return candidatas.stream()
                 .filter(room -> capacidadMinima == null || room.getCapacity() >= capacidadMinima)
                 .filter(room -> {
                     Set<Long> tiene = room.getEquipment().stream().map(e -> e.getId()).collect(Collectors.toSet());
                     return tiene.containsAll(equipamientoRequerido);
                 })
-                .filter(room -> bookingRepository.findOverlapping(room.getId(), ESTADOS_ACTIVOS,
-                        fecha.atTime(horaInicio), fecha.atTime(horaFin)).isEmpty())
+                .filter(room -> !ocupadas.contains(room.getId()))
                 .map(RoomResponse::from)
                 .toList();
     }

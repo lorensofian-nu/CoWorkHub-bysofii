@@ -4,6 +4,8 @@ Aplicacion web para la gestion de una red de coworking: sedes, salas con equipam
 planes de membresia, miembros y reservas con servicios adicionales, control de horas
 incluidas por plan y cancelaciones con cargo segun anticipacion.
 
+**Integrantes:** trabajo individual.
+
 - **Backend:** Java 21, Spring Boot 4.1.x, API REST con JWT, Swagger UI.
 - **Frontend:** HTML, CSS y JavaScript (estatico, en `src/main/resources/static`).
 - **Base de datos:** MySQL 8 (las tablas y los datos de prueba se crean con
@@ -85,7 +87,8 @@ Todos los endpoints protegidos llevan `Authorization: Bearer <token>`.
 - Duracion de 30 min a 8 h en multiplos de 30 min, dentro del horario de la sede,
   con al menos 1 h de anticipacion (RN-02/RN-03).
 - Las horas incluidas del plan no se cobran; el excedente vale
-  `hourlyRate * (1 - overageDiscount)` (RN-07).
+  `hourlyRate * (1 - overageDiscount)` (RN-07). El descuento se acepta como
+  fraccion (`0.20`) o como porcentaje (`20`); ambos equivalen al 20%.
 - Cancelacion: >= 24 h sin cargo; entre 24 h y 2 h, 50% del costo de la sala;
   menos de 2 h no se puede cancelar (RN-08).
 - Todos los errores responden `{error, codigo, timestamp}` con 400/401/403/404/409.

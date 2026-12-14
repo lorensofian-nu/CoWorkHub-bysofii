@@ -18,9 +18,11 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 /**
- * Modulo 08: primero Basic Auth (httpBasic con los mismos usuarios y BCrypt) y
- * despues JWT stateless. Los roles y el dueno del recurso se controlan con
- * @PreAuthorize en los controladores y verificaciones en la capa de negocio.
+ * Modulo 08: la autenticacion HTTP Basic fue la primera etapa del curso; en el
+ * estado final solo se exige JWT stateless (RF-12), reutilizando el mismo
+ * UserDetailsService y PasswordEncoder BCrypt para el proceso de login.
+ * Los roles y el dueno del recurso se controlan con @PreAuthorize en los
+ * controladores y verificaciones en la capa de negocio.
  */
 @Configuration
 @EnableMethodSecurity
@@ -55,7 +57,6 @@ public class SecurityConfig {
                                 "/v3/api-docs", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/", "/index.html", "/app.js", "/styles.css", "/favicon.ico").permitAll()
                         .anyRequest().authenticated())
-                .httpBasic(Customizer.withDefaults())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();

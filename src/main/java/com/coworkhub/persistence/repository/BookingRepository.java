@@ -48,6 +48,14 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             + "WHERE b.status = :status ORDER BY b.startTime DESC")
     List<Booking> findByStatusWithItems(@Param("status") BookingStatus status);
 
+    /** Solapes de varias salas en una sola consulta (disponibilidad sin N+1). */
+    @Query("SELECT b.room.id FROM Booking b WHERE b.room.id IN :roomIds AND b.status IN :statuses "
+            + "AND b.startTime < :endTime AND b.endTime > :startTime")
+    List<Long> findOccupiedRoomIds(@Param("roomIds") List<Long> roomIds,
+                                   @Param("statuses") List<BookingStatus> statuses,
+                                   @Param("startTime") LocalDateTime startTime,
+                                   @Param("endTime") LocalDateTime endTime);
+
     /**
      * RN-01: reservas PENDING/CONFIRMED de la sala que se cruzan con el rango pedido.
      * Si una termina justo cuando empieza la otra, no se cruzan (bordes incluidos).

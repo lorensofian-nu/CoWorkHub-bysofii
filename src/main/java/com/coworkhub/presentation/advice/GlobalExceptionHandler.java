@@ -13,9 +13,11 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -78,6 +80,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> manejarDuplicado(DataIntegrityViolationException ex) {
         return respuesta(HttpStatus.CONFLICT, "Se violo una restriccion de unicidad o de integridad de datos",
                 "DUPLICATE");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> manejarRutaInexistente(NoResourceFoundException ex) {
+        return respuesta(HttpStatus.NOT_FOUND, "El recurso solicitado no existe", "NOT_FOUND");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> manejarMetodoNoSoportado(HttpRequestMethodNotSupportedException ex) {
+        return respuesta(HttpStatus.METHOD_NOT_ALLOWED, "Metodo HTTP no soportado para esta ruta",
+                "METHOD_NOT_ALLOWED");
     }
 
     @ExceptionHandler(Exception.class)

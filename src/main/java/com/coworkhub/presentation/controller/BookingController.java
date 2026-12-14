@@ -57,8 +57,10 @@ public class BookingController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'RECEPTIONIST', 'MEMBER')")
     @DeleteMapping("/{id}/servicios/{servicioId}")
-    public BookingResponse quitarServicio(@PathVariable Long id, @PathVariable Long servicioId) {
-        return bookingService.quitarServicio(id, servicioId);
+    public ResponseEntity<Void> quitarServicio(@PathVariable Long id, @PathVariable Long servicioId) {
+        // Tabla 11 del enunciado: todo DELETE responde 200 sin cuerpo.
+        bookingService.quitarServicio(id, servicioId);
+        return ResponseEntity.ok().build();
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'RECEPTIONIST')")
