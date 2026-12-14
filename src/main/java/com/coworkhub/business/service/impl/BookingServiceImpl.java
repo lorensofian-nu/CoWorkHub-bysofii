@@ -1,5 +1,6 @@
 package com.coworkhub.business.service.impl;
 
+import com.coworkhub.business.exception.BadRequestException;
 import com.coworkhub.business.exception.ConflictException;
 import com.coworkhub.business.exception.NotFoundException;
 import com.coworkhub.business.service.BookingService;
@@ -69,9 +70,16 @@ public class BookingServiceImpl implements BookingService {
     // seguiria leyendo su snapshot anterior y daria las dos por validas.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public BookingResponse crear(BookingRequest request) {
-        currentUserService.verificarMiembroPropio(request.memberId());
+        Long miembroId = request.memberId();
+        if (miembroId == null && currentUserService.esMember()) {
+            miembroId = currentUserService.miembroIdActual().orElse(null);
+        }
+        if (miembroId == null) {
+            throw new BadRequestException("El miembro es obligatorio");
+        }
+        currentUserService.verificarMiembroPropio(miembroId);
 
-        Member member = memberRepository.findById(request.memberId())
+        Member member = memberRepository.findById(miembroId)
                 .orElseThrow(() -> new NotFoundException("El miembro no existe"));
         // RN-01 (concurrencia): se bloquea la fila de la sala hasta el commit, asi dos
         // solicitudes simultaneas no pueden pasar ambas la verificacion de cruce.
@@ -120,7 +128,8 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional(readOnly = true)
     public BookingResponse obtenerPorId(Long id) {
-        Booking booking = buscar(id);
+        Booking booking = bookingRepository.findByIdWithItems(id)
+                .orElseThrow(() -> new NotFoundException("La reserva no existe"));
         currentUserService.verificarReservaPropia(booking);
         return BookingResponse.from(booking);
     }
@@ -141,11 +150,11 @@ public class BookingServiceImpl implements BookingService {
 
         List<Booking> base;
         if (miembroEfectivo != null) {
-            base = bookingRepository.findByMemberIdOrderByStartTimeDesc(miembroEfectivo);
+            base = bookingRepository.findByMemberIdWithItems(miembroEfectivo);
         } else if (estado != null) {
-            base = bookingRepository.findByStatusOrderByStartTimeDesc(estado);
+            base = bookingRepository.findByStatusWithItems(estado);
         } else {
-            base = bookingRepository.findAllByOrderByStartTimeDesc();
+            base = bookingRepository.findAllWithItems();
         }
 
         return base.stream()

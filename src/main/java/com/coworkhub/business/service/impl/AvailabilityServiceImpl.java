@@ -58,7 +58,7 @@ public class AvailabilityServiceImpl implements AvailabilityService {
         }
         Set<Long> equipamientoRequerido = equipamientoIds == null ? Set.of() : Set.copyOf(equipamientoIds);
 
-        return roomRepository.findByLocationIdAndActiveTrueOrderByNameAsc(sedeId).stream()
+        return roomRepository.findByLocationIdAndActiveTrueWithEquipment(sedeId).stream()
                 .filter(room -> capacidadMinima == null || room.getCapacity() >= capacidadMinima)
                 .filter(room -> {
                     Set<Long> tiene = room.getEquipment().stream().map(e -> e.getId()).collect(Collectors.toSet());

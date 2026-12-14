@@ -61,23 +61,27 @@ public class MemberServiceImpl implements MemberService {
         boolean hayNombre = nombre != null && !nombre.isBlank();
         List<Member> miembros;
         if (hayNombre && estado != null) {
-            miembros = memberRepository.findByStatusAndFullNameContainingIgnoreCaseOrderByFullNameAsc(estado, nombre.trim());
+            miembros = memberRepository.findByStatusAndNombreWithPlanAndAccount(estado, nombre.trim());
         } else if (estado != null) {
-            miembros = memberRepository.findByStatusOrderByFullNameAsc(estado);
+            miembros = memberRepository.findByStatusWithPlanAndAccount(estado);
         } else if (hayNombre) {
-            miembros = memberRepository.findByFullNameContainingIgnoreCaseOrderByFullNameAsc(nombre.trim());
+            miembros = memberRepository.findByNombreWithPlanAndAccount(nombre.trim());
         } else {
-            miembros = memberRepository.findAllByOrderByFullNameAsc();
+            miembros = memberRepository.findAllWithPlanAndAccount();
         }
-        return miembros.stream().map(m -> MemberResponse.from(m, usernameDe(m))).toList();
+        // La cuenta ya viene cargada con FETCH JOIN: no se consulta el usuario por miembro.
+        return miembros.stream()
+                .map(m -> MemberResponse.from(m, m.getUserAccount() == null ? null : m.getUserAccount().getUsername()))
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public MemberResponse obtenerPorId(Long id) {
         currentUserService.verificarMiembroPropio(id);
-        Member member = buscar(id);
-        return MemberResponse.from(member, usernameDe(member));
+        Member member = memberRepository.findByIdWithPlanAndAccount(id)
+                .orElseThrow(() -> new NotFoundException("El miembro no existe"));
+        return MemberResponse.from(member, member.getUserAccount() == null ? null : member.getUserAccount().getUsername());
     }
 
     @Override

@@ -39,15 +39,17 @@ public class RoomServiceImpl implements RoomService {
     @Transactional(readOnly = true)
     public List<RoomResponse> listar(Long sedeId) {
         List<Room> rooms = sedeId == null
-                ? roomRepository.findAll().stream().sorted(java.util.Comparator.comparing(Room::getName)).toList()
-                : roomRepository.findByLocationIdOrderByNameAsc(sedeId);
+                ? roomRepository.findAllWithEquipment()
+                : roomRepository.findByLocationIdWithEquipment(sedeId);
         return rooms.stream().map(RoomResponse::from).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public RoomResponse obtenerPorId(Long id) {
-        return RoomResponse.from(buscar(id));
+        Room room = roomRepository.findByIdWithEquipment(id)
+                .orElseThrow(() -> new NotFoundException("La sala no existe"));
+        return RoomResponse.from(room);
     }
 
     @Override

@@ -31,6 +31,23 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     long countByMemberIdAndStatusInAndStartTimeGreaterThanEqual(
             Long memberId, List<BookingStatus> statuses, LocalDateTime desde);
 
+    // FETCH JOIN de items y servicios: listar reservas sin problema N+1 (modulo 04).
+    @Query("SELECT DISTINCT b FROM Booking b LEFT JOIN FETCH b.items i LEFT JOIN FETCH i.service "
+            + "WHERE b.id = :id")
+    java.util.Optional<Booking> findByIdWithItems(@Param("id") Long id);
+
+    @Query("SELECT DISTINCT b FROM Booking b LEFT JOIN FETCH b.items i LEFT JOIN FETCH i.service "
+            + "ORDER BY b.startTime DESC")
+    List<Booking> findAllWithItems();
+
+    @Query("SELECT DISTINCT b FROM Booking b LEFT JOIN FETCH b.items i LEFT JOIN FETCH i.service "
+            + "WHERE b.member.id = :memberId ORDER BY b.startTime DESC")
+    List<Booking> findByMemberIdWithItems(@Param("memberId") Long memberId);
+
+    @Query("SELECT DISTINCT b FROM Booking b LEFT JOIN FETCH b.items i LEFT JOIN FETCH i.service "
+            + "WHERE b.status = :status ORDER BY b.startTime DESC")
+    List<Booking> findByStatusWithItems(@Param("status") BookingStatus status);
+
     /**
      * RN-01: reservas PENDING/CONFIRMED de la sala que se cruzan con el rango pedido.
      * Si una termina justo cuando empieza la otra, no se cruzan (bordes incluidos).

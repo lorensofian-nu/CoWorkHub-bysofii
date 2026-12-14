@@ -104,6 +104,20 @@ curl http://localhost:8080/api/salas -H 'Authorization: Bearer <token>'
 - Escenarios de aceptacion (14): coleccion de Postman en `postman/CoWorkHub.postman_collection.json`.
 - Pruebas unitarias de reglas de negocio: `./mvnw test`.
 
+## Evidencias de funcionamiento
+
+Verificado contra la aplicacion en ejecucion (backend + MySQL de los pasos anteriores):
+
+- `./mvnw test`: 8 pruebas unitarias de reglas de negocio OK (RN-01, RN-02, RN-03, RN-07, RN-08).
+- Los 14 escenarios de aceptacion de la tabla 16 reproducidos por HTTP (ver coleccion de
+  Postman en `postman/`): reserva con servicios y costo calculado, cruce RN-01 (incluidas
+  dos solicitudes simultaneas → una 201 y una 409), reserva pegada, duraciones y horarios
+  invalidos, cancelaciones a mas de 24 h / 5 h / 1 h con su cargo, transiciones de estado,
+  permisos por rol y por dueno (401/403), borrado en uso, validaciones 400 y filtro de
+  miembros suspendidos.
+- `GET /actuator/health` → `{"status":"UP", ...}`; Swagger UI en `/doc/swagger-ui.html` y
+  especificacion exportada en `docs/openapi.json`.
+
 ## Estructura por capas
 
 - `presentation` — controladores REST, DTOs `record` validados y `@RestControllerAdvice`.

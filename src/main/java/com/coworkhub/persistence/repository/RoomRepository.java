@@ -24,6 +24,21 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
     long countByLocationId(Long locationId);
 
+    // FETCH JOIN del equipamiento: los listados no disparan una consulta por sala (sin N+1, modulo 04).
+    @Query("SELECT DISTINCT r FROM Room r LEFT JOIN FETCH r.equipment ORDER BY r.name")
+    List<Room> findAllWithEquipment();
+
+    @Query("SELECT DISTINCT r FROM Room r LEFT JOIN FETCH r.equipment "
+            + "WHERE r.location.id = :locationId ORDER BY r.name")
+    List<Room> findByLocationIdWithEquipment(@Param("locationId") Long locationId);
+
+    @Query("SELECT DISTINCT r FROM Room r LEFT JOIN FETCH r.equipment "
+            + "WHERE r.location.id = :locationId AND r.active = true ORDER BY r.name")
+    List<Room> findByLocationIdAndActiveTrueWithEquipment(@Param("locationId") Long locationId);
+
+    @Query("SELECT DISTINCT r FROM Room r LEFT JOIN FETCH r.equipment WHERE r.id = :id")
+    Optional<Room> findByIdWithEquipment(@Param("id") Long id);
+
     /** Bloqueo pesimista de la fila de la sala: serializa reservas simultaneas (RN-01). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM Room r WHERE r.id = :id")

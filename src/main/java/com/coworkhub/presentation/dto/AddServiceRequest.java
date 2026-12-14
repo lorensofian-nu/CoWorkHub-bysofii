@@ -8,6 +8,7 @@ public record AddServiceRequest(
         @NotNull(message = "El servicio es obligatorio")
         @JsonAlias("servicioId") Long serviceId,
         @NotNull(message = "La cantidad es obligatoria")
+        @JsonAlias("cantidad")
         @Positive(message = "La cantidad debe ser positiva") Integer quantity
 ) {
 }
